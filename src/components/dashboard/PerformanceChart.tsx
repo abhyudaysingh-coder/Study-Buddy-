@@ -75,8 +75,13 @@ export const PerformanceChart = () => {
   });
 
   return (
-    <GlassCard className="lg:col-span-2 transition-all duration-300 hover:border-primary/20">
-      <GlassCardHeader>
+    <GlassCard className="group lg:col-span-2 relative overflow-hidden transition-all duration-500 hover:scale-[1.01] hover:-translate-y-1 hover:shadow-glow hover:border-primary/50">
+      {/* Background Glow Effect */}
+      <div className="absolute -inset-1 bg-gradient-to-r from-blue-500/20 to-purple-500/20 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
+      
+      {/* Gradient Overlay */}
+      <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+      <GlassCardHeader className="relative z-10">
         <div className="flex items-center justify-between">
           <div>
             <GlassCardTitle className="flex items-center gap-2 text-base sm:text-lg">
@@ -91,7 +96,7 @@ export const PerformanceChart = () => {
           </div>
         </div>
       </GlassCardHeader>
-      <GlassCardContent className="pt-2 sm:pt-4">
+      <GlassCardContent className="pt-2 sm:pt-4 relative z-10">
         {isLoading ? (
           <div className="h-[200px] sm:h-[300px] bg-muted/30 animate-pulse rounded-lg" />
         ) : (

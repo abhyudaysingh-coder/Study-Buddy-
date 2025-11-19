@@ -244,11 +244,14 @@ const NoteDetail = () => {
           {/* AI Summary Panel */}
           {note.summary && (
             <div className="space-y-4">
-              <GlassCard className="animated-gradient-border relative overflow-hidden">
+              <GlassCard className="group animated-gradient-border relative overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 hover:shadow-glow hover:border-blue-500/50">
+                {/* Background Glow Effect */}
+                <div className="absolute -inset-1 bg-gradient-to-r from-blue-500/20 to-cyan-500/20 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
+                
                 <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 via-cyan-500/10 to-blue-500/10 animate-pulse-glow" />
                 <GlassCardContent className="pt-8 relative z-10">
                   <div className="flex items-start gap-3 mb-4">
-                    <Sparkles className="w-6 h-6 text-blue-500 shrink-0 mt-1 animate-pulse" />
+                    <Sparkles className="w-6 h-6 text-blue-500 shrink-0 mt-1 group-hover:animate-pulse" />
                     <div className="flex-1">
                       <h3 className="text-xl font-bold mb-4 bg-gradient-to-r from-blue-500 to-cyan-500 bg-clip-text text-transparent">
                         AI Summary
@@ -277,10 +280,16 @@ const NoteDetail = () => {
 
           {/* Note Content Panel */}
           <div className={note.summary ? '' : 'max-w-4xl mx-auto w-full'}>
-            <GlassCard>
-              <GlassCardContent className="pt-8">
+            <GlassCard className="group relative overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 hover:shadow-glow hover:border-primary/50">
+              {/* Background Glow Effect */}
+              <div className="absolute -inset-1 bg-gradient-to-r from-blue-500/20 to-cyan-500/20 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
+              
+              {/* Gradient Overlay */}
+              <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-cyan-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              
+              <GlassCardContent className="pt-8 relative z-10">
                 <h3 className="text-xl font-bold mb-6 flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-primary" />
+                  <FileText className="w-5 h-5 text-primary group-hover:animate-pulse" />
                   Note Content
                 </h3>
                 <div className="prose prose-sm max-w-none text-foreground/90">

@@ -227,8 +227,14 @@ const QuizPlay = () => {
             </div>
 
             {/* Frosted Glass Question Card */}
-            <GlassCard className="animate-fade-in shadow-lg shadow-purple-500/20 border-purple-500/20">
-              <GlassCardContent className="space-y-8">
+            <GlassCard className="group animate-fade-in shadow-lg shadow-purple-500/20 border-purple-500/20 relative overflow-hidden transition-all duration-500 hover:scale-[1.01] hover:-translate-y-1 hover:shadow-glow hover:border-purple-500/50">
+              {/* Background Glow Effect */}
+              <div className="absolute -inset-1 bg-gradient-to-r from-purple-500/20 to-pink-500/20 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
+              
+              {/* Gradient Overlay */}
+              <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-transparent to-pink-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              
+              <GlassCardContent className="space-y-8 relative z-10">
                 <div className="space-y-4">
                   <div className="inline-block px-3 py-1 rounded-full bg-purple-500/10 text-purple-600 text-xs font-medium border border-purple-500/20">
                     Question {currentQuestion + 1}

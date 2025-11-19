@@ -174,22 +174,31 @@ export const AchievementBadges = () => {
               return (
                 <div
                   key={achievement.id}
-                  className={`relative p-3 sm:p-4 rounded-xl border transition-all duration-300 hover-lift ${
+                  className={`group relative p-3 sm:p-4 rounded-xl border overflow-hidden transition-all duration-500 ${
                     achievement.unlocked
-                      ? "bg-card border-border shadow-card hover:shadow-glow"
+                      ? "bg-card border-border shadow-card hover:scale-[1.02] hover:-translate-y-1 hover:shadow-glow"
                       : "bg-muted/30 border-muted opacity-60 hover:opacity-80"
                   }`}
                 >
+                  {achievement.unlocked && (
+                    <>
+                      {/* Background Glow Effect */}
+                      <div className={`absolute -inset-1 bg-gradient-to-r ${achievement.gradient} blur-2xl opacity-0 group-hover:opacity-30 transition-opacity duration-500 -z-10`} />
+                      
+                      {/* Gradient Overlay */}
+                      <div className={`absolute inset-0 bg-gradient-to-br ${achievement.gradient} opacity-0 group-hover:opacity-10 rounded-xl transition-opacity duration-500`} />
+                    </>
+                  )}
                   <div
-                    className={`absolute inset-0 bg-gradient-to-br ${achievement.gradient} opacity-0 ${
-                      achievement.unlocked ? "opacity-5" : ""
+                    className={`absolute inset-0 bg-gradient-to-br ${achievement.gradient} ${
+                      achievement.unlocked ? "opacity-5" : "opacity-0"
                     } rounded-xl transition-opacity duration-300`}
                   />
-                  <div className="relative">
+                  <div className="relative z-10">
                     <div
                       className={`inline-flex p-1.5 sm:p-2 rounded-lg mb-1.5 sm:mb-2 transition-all duration-300 ${
                         achievement.unlocked
-                          ? `bg-gradient-to-br ${achievement.gradient} shadow-glow hover:scale-110`
+                          ? `bg-gradient-to-br ${achievement.gradient} shadow-glow group-hover:animate-pulse`
                           : "bg-muted"
                       }`}
                     >
