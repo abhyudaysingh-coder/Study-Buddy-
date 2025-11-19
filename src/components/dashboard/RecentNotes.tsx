@@ -57,13 +57,18 @@ export const RecentNotes = () => {
             {notes.map((note) => (
               <div
                 key={note.id}
-                className="group relative flex items-start gap-2.5 sm:gap-4 p-3 sm:p-4 rounded-xl border-l-4 border-primary bg-card/50 hover:bg-card cursor-pointer transition-all duration-300 hover-lift"
+                className="group relative flex items-start gap-2.5 sm:gap-4 p-3 sm:p-4 rounded-xl border-l-4 border-primary bg-card/50 hover:bg-card cursor-pointer overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 hover:shadow-glow hover:border-primary"
                 onClick={() => navigate(`/notes/${note.id}`)}
               >
-                <div className="p-1.5 sm:p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors flex-shrink-0">
+                {/* Background Glow Effect */}
+                <div className="absolute -inset-1 bg-gradient-to-r from-blue-500/20 to-cyan-500/20 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
+                
+                {/* Gradient Overlay */}
+                <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-cyan-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                <div className="p-1.5 sm:p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors flex-shrink-0 relative z-10">
                   <FileText className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
                 </div>
-                <div className="flex-1 min-w-0">
+                <div className="flex-1 min-w-0 relative z-10">
                   <h4 className="text-sm sm:text-base font-semibold truncate mb-0.5 sm:mb-1 group-hover:text-primary transition-colors">{note.title}</h4>
                   <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 mb-1 sm:mb-2">
                     {note.content.substring(0, 100)}...
@@ -72,8 +77,8 @@ export const RecentNotes = () => {
                     {formatDistanceToNow(new Date(note.created_at), { addSuffix: true })}
                   </p>
                 </div>
-                <div className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
-                  <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-primary animate-glow" />
+                <div className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 relative z-10">
+                  <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-primary group-hover:animate-pulse" />
                 </div>
               </div>
             ))}

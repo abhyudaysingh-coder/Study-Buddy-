@@ -242,9 +242,14 @@ const Profile = () => {
           {/* Left Column - Profile Info & Security */}
           <div className="lg:col-span-2 space-y-6">
             {/* Profile Information */}
-            <GlassCard className="p-6 transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/30 hover:border-blue-500/50 hover:-translate-y-1">
-              <div className="flex items-center gap-4 mb-6">
-                <div className="p-3 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-600 shadow-lg shadow-blue-500/30">
+            <GlassCard className="group p-6 relative overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 hover:shadow-glow hover:border-blue-500/50">
+              {/* Background Glow Effect */}
+              <div className="absolute -inset-1 bg-gradient-to-r from-blue-500/20 to-cyan-500/20 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
+              
+              {/* Gradient Overlay */}
+              <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-cyan-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <div className="flex items-center gap-4 mb-6 relative z-10">
+                <div className="p-3 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-600 shadow-lg shadow-blue-500/30 group-hover:animate-pulse">
                   <UserIcon className="w-6 h-6 text-white" />
                 </div>
                 <div>
@@ -298,9 +303,15 @@ const Profile = () => {
             </GlassCard>
 
             {/* Security */}
-            <GlassCard className="p-6 transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/30 hover:border-purple-500/50 hover:-translate-y-1">
-              <div className="flex items-center gap-4 mb-6">
-                <div className="p-3 rounded-lg bg-gradient-to-br from-purple-500 to-pink-600 shadow-lg shadow-purple-500/30">
+            <GlassCard className="group p-6 relative overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 hover:shadow-glow hover:border-purple-500/50">
+              {/* Background Glow Effect */}
+              <div className="absolute -inset-1 bg-gradient-to-r from-purple-500/20 to-pink-500/20 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
+              
+              {/* Gradient Overlay */}
+              <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-transparent to-pink-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              
+              <div className="flex items-center gap-4 mb-6 relative z-10">
+                <div className="p-3 rounded-lg bg-gradient-to-br from-purple-500 to-pink-600 shadow-lg shadow-purple-500/30 group-hover:animate-pulse">
                   <Lock className="w-6 h-6 text-white" />
                 </div>
                 <div>
@@ -348,9 +359,15 @@ const Profile = () => {
             </GlassCard>
 
             {/* Danger Zone */}
-            <GlassCard className="p-6 border-destructive/20 transition-all duration-300 hover:shadow-lg hover:shadow-destructive/30 hover:border-destructive/50 hover:-translate-y-1">
-              <div className="flex items-center gap-4 mb-6">
-                <div className="p-3 rounded-lg bg-gradient-to-br from-destructive to-red-600 shadow-lg shadow-destructive/30">
+            <GlassCard className="group p-6 border-destructive/20 relative overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 hover:shadow-glow hover:border-destructive/50">
+              {/* Background Glow Effect */}
+              <div className="absolute -inset-1 bg-gradient-to-r from-red-500/20 to-destructive/20 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
+              
+              {/* Gradient Overlay */}
+              <div className="absolute inset-0 bg-gradient-to-br from-red-500/5 via-transparent to-destructive/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              
+              <div className="flex items-center gap-4 mb-6 relative z-10">
+                <div className="p-3 rounded-lg bg-gradient-to-br from-destructive to-red-600 shadow-lg shadow-destructive/30 group-hover:animate-pulse">
                   <Trash2 className="w-6 h-6 text-white" />
                 </div>
                 <div>
@@ -391,9 +408,15 @@ const Profile = () => {
           {/* Right Column - Stats & Activity */}
           <div className="space-y-6">
             {/* Statistics Overview */}
-            <GlassCard className="p-6 transition-all duration-300 hover:shadow-lg hover:shadow-cyan-500/30 hover:border-cyan-500/50 hover:-translate-y-1">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="p-3 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 shadow-lg shadow-cyan-500/30">
+            <GlassCard className="group p-6 relative overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 hover:shadow-glow hover:border-cyan-500/50">
+              {/* Background Glow Effect */}
+              <div className="absolute -inset-1 bg-gradient-to-r from-cyan-500/20 to-blue-500/20 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
+              
+              {/* Gradient Overlay */}
+              <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 via-transparent to-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              
+              <div className="flex items-center gap-3 mb-6 relative z-10">
+                <div className="p-3 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 shadow-lg shadow-cyan-500/30 group-hover:animate-pulse">
                   <Activity className="w-6 h-6 text-white" />
                 </div>
                 <h2 className="text-xl font-semibold">Your Stats</h2>

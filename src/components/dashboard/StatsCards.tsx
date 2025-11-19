@@ -57,8 +57,12 @@ export const StatsCards = () => {
   return (
     <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
       {cards.map((card, i) => (
-        <GlassCard key={card.title} className="relative overflow-hidden group hover-lift animate-slide-up transition-all duration-300" style={{ animationDelay: `${i * 0.1}s` }}>
-          <div className={`absolute inset-0 bg-gradient-to-br ${card.gradient} opacity-5 group-hover:opacity-15 transition-opacity duration-300`} />
+        <GlassCard key={card.title} className="relative overflow-hidden group animate-slide-up transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 hover:shadow-glow" style={{ animationDelay: `${i * 0.1}s` }}>
+          {/* Background Glow Effect */}
+          <div className={`absolute -inset-1 bg-gradient-to-r ${card.gradient} blur-2xl opacity-0 group-hover:opacity-30 transition-opacity duration-500 -z-10`} />
+          
+          {/* Gradient Overlay */}
+          <div className={`absolute inset-0 bg-gradient-to-br ${card.gradient} opacity-5 group-hover:opacity-15 transition-opacity duration-500`} />
           <div className="relative p-4 sm:p-6">
             <div className="flex items-center justify-between mb-3 sm:mb-4">
               <span className="text-xs sm:text-sm font-medium text-muted-foreground">{card.title}</span>

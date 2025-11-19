@@ -202,10 +202,16 @@ const Flashcards = () => {
             onClick={() => setIsFlipped(!isFlipped)}
           >
             {/* Front of Card */}
-            <GlassCard className={`flip-card-face flip-card-front absolute inset-0 h-[350px] sm:h-[400px] md:h-[450px] cursor-pointer border-2 border-green-500/20 shadow-lg shadow-green-500/20 transition-all duration-500 hover-scale hover:shadow-green-500/40 hover:border-green-500/40 ${!isFlipped ? 'holographic-glow' : ''}`}>
-              <GlassCardContent className="pt-6 w-full h-full flex flex-col items-center justify-center">
+            <GlassCard className={`group flip-card-face flip-card-front absolute inset-0 h-[350px] sm:h-[400px] md:h-[450px] cursor-pointer border-2 border-green-500/20 shadow-lg shadow-green-500/20 relative overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 hover:shadow-glow hover:shadow-green-500/40 hover:border-green-500/40 ${!isFlipped ? 'holographic-glow' : ''}`}>
+              {/* Background Glow Effect */}
+              <div className="absolute -inset-1 bg-gradient-to-r from-green-500/20 to-emerald-500/20 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
+              
+              {/* Gradient Overlay */}
+              <div className="absolute inset-0 bg-gradient-to-br from-green-500/5 via-transparent to-emerald-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              
+              <GlassCardContent className="pt-6 w-full h-full flex flex-col items-center justify-center relative z-10">
                 <div className="text-center space-y-4 sm:space-y-6 px-4 sm:px-8">
-                  <div className="flex items-center justify-center gap-2 text-xs sm:text-sm text-green-600 mb-2 sm:mb-4 animate-pulse">
+                  <div className="flex items-center justify-center gap-2 text-xs sm:text-sm text-green-600 mb-2 sm:mb-4 group-hover:animate-pulse">
                     <RotateCw className="w-4 h-4 sm:w-5 sm:h-5" />
                     <span className="font-medium">Click to reveal answer</span>
                   </div>
@@ -223,10 +229,16 @@ const Flashcards = () => {
             </GlassCard>
 
             {/* Back of Card */}
-            <GlassCard className={`flip-card-face flip-card-back absolute inset-0 h-[350px] sm:h-[400px] md:h-[450px] cursor-pointer border-2 border-teal-500/20 shadow-lg shadow-teal-500/20 transition-all duration-500 hover-scale hover:shadow-teal-500/40 hover:border-teal-500/40 ${isFlipped ? 'holographic-glow' : ''}`}>
-              <GlassCardContent className="pt-6 w-full h-full flex flex-col items-center justify-center">
+            <GlassCard className={`group flip-card-face flip-card-back absolute inset-0 h-[350px] sm:h-[400px] md:h-[450px] cursor-pointer border-2 border-teal-500/20 shadow-lg shadow-teal-500/20 relative overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 hover:shadow-glow hover:shadow-teal-500/40 hover:border-teal-500/40 ${isFlipped ? 'holographic-glow' : ''}`}>
+              {/* Background Glow Effect */}
+              <div className="absolute -inset-1 bg-gradient-to-r from-teal-500/20 to-emerald-500/20 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
+              
+              {/* Gradient Overlay */}
+              <div className="absolute inset-0 bg-gradient-to-br from-teal-500/5 via-transparent to-emerald-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              
+              <GlassCardContent className="pt-6 w-full h-full flex flex-col items-center justify-center relative z-10">
                 <div className="text-center space-y-4 sm:space-y-6 px-4 sm:px-8">
-                  <div className="flex items-center justify-center gap-2 text-xs sm:text-sm text-teal-600 mb-2 sm:mb-4">
+                  <div className="flex items-center justify-center gap-2 text-xs sm:text-sm text-teal-600 mb-2 sm:mb-4 group-hover:animate-pulse">
                     <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5" />
                     <span className="font-medium">Rate your understanding</span>
                   </div>
@@ -236,7 +248,7 @@ const Flashcards = () => {
                   </div>
 
                   <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-teal-500/10 border border-teal-500/20 transition-all duration-300">
-                    <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-teal-600" />
+                    <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-teal-600 group-hover:animate-pulse" />
                     <span className="text-xs sm:text-sm font-medium text-teal-600">Answer</span>
                   </div>
                 </div>
