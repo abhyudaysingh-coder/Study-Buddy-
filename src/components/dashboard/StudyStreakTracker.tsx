@@ -64,12 +64,11 @@ export const StudyStreakTracker = () => {
   });
 
   return (
-    <GlassCard className="group relative overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 hover:shadow-glow hover:border-orange-500/50">
-      {/* Background Glow Effect */}
-      <div className="absolute -inset-1 bg-gradient-to-r from-orange-500/20 to-red-500/20 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
-      
-      {/* Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 via-transparent to-red-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+    <GlassCard className="relative overflow-hidden group transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 hover:shadow-glow hover:border-destructive/50 shadow-card">
+      {/* Gradient overlay */}
+      <div className="absolute inset-0 bg-gradient-to-br from-destructive/5 via-transparent to-orange-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+      {/* Background glow effect */}
+      <div className="absolute -inset-1 bg-gradient-to-r from-destructive/20 to-orange-500/20 rounded-lg blur opacity-0 group-hover:opacity-75 transition-opacity duration-500" />
       <GlassCardHeader className="relative z-10">
         <GlassCardTitle className="flex items-center gap-2 text-base sm:text-lg">
           <Flame className="h-4 w-4 sm:h-5 sm:w-5 text-orange-500 group-hover:animate-pulse" />

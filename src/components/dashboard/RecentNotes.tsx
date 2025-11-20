@@ -57,8 +57,8 @@ export const RecentNotes = () => {
             {notes.map((note) => (
               <div
                 key={note.id}
-                className="group relative flex items-start gap-2.5 sm:gap-4 p-3 sm:p-4 rounded-xl border-l-4 border-primary bg-card/50 hover:bg-card cursor-pointer overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 hover:shadow-glow hover:border-primary"
                 onClick={() => navigate(`/notes/${note.id}`)}
+                className="group relative p-4 rounded-lg border cursor-pointer transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 hover:shadow-glow hover:border-blue-500/50 bg-gradient-to-br from-blue-500/5 via-transparent to-cyan-500/5 shadow-card"
               >
                 {/* Background Glow Effect */}
                 <div className="absolute -inset-1 bg-gradient-to-r from-blue-500/20 to-cyan-500/20 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
