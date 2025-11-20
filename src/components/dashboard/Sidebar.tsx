@@ -1,13 +1,15 @@
 import { NavLink } from "react-router-dom";
-import { Brain, BookOpen, FileText, Sparkles, LayoutDashboard, LogOut, User } from "lucide-react";
+import { Brain, BookOpen, FileText, Sparkles, LayoutDashboard, LogOut, User, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
+import { useTheme } from "next-themes";
 
 export const Sidebar = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { theme, setTheme } = useTheme();
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -59,7 +61,15 @@ export const Sidebar = () => {
         ))}
       </nav>
 
-      <div className="p-4 border-t border-border/20">
+      <div className="p-4 border-t border-border/20 space-y-2">
+        <Button
+          variant="outline"
+          className="w-full justify-start gap-3 border-border/50 hover:bg-secondary/50 text-foreground"
+          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+        >
+          {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+          <span>{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>
+        </Button>
         <Button
           variant="outline"
           className="w-full justify-start gap-3 border-border/50 hover:bg-destructive/10 text-foreground"

@@ -57,7 +57,7 @@ export const StatsCards = () => {
   return (
     <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
       {cards.map((card, i) => (
-        <GlassCard key={card.title} className="relative overflow-hidden group animate-slide-up transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 hover:shadow-glow" style={{ animationDelay: `${i * 0.1}s` }}>
+        <GlassCard key={card.title} className="relative overflow-hidden group animate-slide-up transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 hover:shadow-glow shadow-card" style={{ animationDelay: `${i * 0.1}s` }}>
           {/* Background Glow Effect */}
           <div className={`absolute -inset-1 bg-gradient-to-r ${card.gradient} blur-2xl opacity-0 group-hover:opacity-30 transition-opacity duration-500 -z-10`} />
           
