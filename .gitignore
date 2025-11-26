@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+.bash_logout
+.bashrc
+.flowpad
+.profile
