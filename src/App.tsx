@@ -11,6 +11,7 @@ import NoteDetail from "./pages/NoteDetail";
 import Quizzes from "./pages/Quizzes";
 import QuizPlay from "./pages/QuizPlay";
 import Flashcards from "./pages/Flashcards";
+import FlashcardStudy from "./pages/FlashcardStudy";
 import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 
@@ -32,6 +33,7 @@ const App = () => (
           <Route path="/quizzes" element={<Quizzes />} />
           <Route path="/quizzes/:id" element={<QuizPlay />} />
           <Route path="/flashcards" element={<Flashcards />} />
+          <Route path="/flashcards/study/:id" element={<FlashcardStudy />} />
           <Route path="/profile" element={<Profile />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />

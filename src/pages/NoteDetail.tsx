@@ -97,7 +97,7 @@ const NoteDetail = () => {
 
       toast({
         title: "Quiz generated!",
-        description: "Your quiz is ready to take.",
+        description: `${data.questionCount || 'Multiple'} questions created. Your quiz is ready!`,
       });
 
       navigate(`/quizzes/${data.quizId}`);
@@ -228,7 +228,7 @@ const NoteDetail = () => {
           <Button
             onClick={handleGenerateFlashcards}
             disabled={isGeneratingFlashcards}
-            className="gap-2 hover-scale bg-gradient-to-r from-green-500 to-teal-500 hover:shadow-lg hover:shadow-green-500/50 text-white"
+            className="gap-2 hover-scale bg-gradient-to-r from-emerald-500 to-teal-500 hover:shadow-lg hover:shadow-emerald-500/50 text-white"
           >
             {isGeneratingFlashcards ? (
               <Loader2 className="w-4 h-4 animate-spin" />
