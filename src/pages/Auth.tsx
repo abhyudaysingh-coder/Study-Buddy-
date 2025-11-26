@@ -100,13 +100,21 @@ const Auth = () => {
       {/* Right Login Form Section */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-6 md:p-8">
         <div className="w-full max-w-md space-y-6 md:space-y-8 animate-fade-in-up" style={{ animationDelay: "0.2s" }}>
-          {/* Logo */}
+          {/* Logo - Updated to use Brain icon */}
           <div className="text-center">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full gradient-primary shadow-glow-primary mb-4">
-              <span className="text-2xl font-bold text-white">SB</span>
+            <div className="relative inline-flex items-center justify-center w-16 h-16 rounded-full gradient-primary shadow-glow-primary mb-4 group">
+              <Brain className="w-8 h-8 text-white animate-pulse group-hover:animate-bounce transition-transform duration-300" />
+              {/* Sparkle effect */}
+              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <Sparkles className="w-3 h-3 text-white/80 absolute top-1 right-1 animate-ping" />
+                <Sparkles className="w-2 h-2 text-white/60 absolute bottom-1 left-1 animate-ping" style={{ animationDelay: "0.5s" }} />
+              </div>
+              {/* Glow ring */}
+              <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary to-accent opacity-20 animate-pulse-glow blur-sm -z-10" />
             </div>
             <h2 className="text-3xl font-bold text-gradient">Study Buddy</h2>
-            <p className="text-muted-foreground mt-2">
+            <p className="text-muted-foreground mt-2 flex items-center justify-center gap-1">
+              <Brain className="w-3 h-3" />
               {isSignUp ? "Create your account" : "Welcome back"}
             </p>
           </div>
