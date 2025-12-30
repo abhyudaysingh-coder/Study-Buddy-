@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { useState } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,8 +7,9 @@ import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { GlassCard, GlassCardContent } from "@/components/ui/glass-card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { RotateCcw, ChevronLeft, ChevronRight, Target, Zap, CheckCircle, ArrowLeft, TrendingUp } from "lucide-react";
+import { RotateCcw, ChevronLeft, ChevronRight, Target, Zap, CheckCircle, ArrowLeft, TrendingUp, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 const FlashcardStudy = () => {
   const { id } = useParams();
@@ -18,7 +19,7 @@ const FlashcardStudy = () => {
   const [studyStats, setStudyStats] = useState({ easy: 0, medium: 0, hard: 0 });
   const { toast } = useToast();
 
-  const { data: flashcards, refetch } = useQuery({
+  const { data: rawFlashcards, refetch } = useQuery({
     queryKey: ["flashcards-study", id],
     queryFn: async () => {
       const { data: { user } } = await supabase.auth.getUser();
@@ -35,6 +36,99 @@ const FlashcardStudy = () => {
       return data;
     },
   });
+
+  // Store shuffled flashcards in state to prevent re-shuffling during session
+  const [shuffledFlashcards, setShuffledFlashcards] = useState<any[] | null>(null);
+  const hasInitialized = useRef<string | null>(null);
+
+  // Reset initialization when note ID changes
+  useEffect(() => {
+    hasInitialized.current = null;
+    setShuffledFlashcards(null);
+    setCurrentIndex(0);
+  }, [id]);
+
+  // Deduplicate flashcards and limit to 8 unique cards
+  useEffect(() => {
+    if (!rawFlashcards || rawFlashcards.length === 0) {
+      setShuffledFlashcards(null);
+      hasInitialized.current = null;
+      return;
+    }
+
+    // Only initialize once per session to prevent re-shuffling
+    if (hasInitialized.current === id) {
+      return;
+    }
+
+    // Create a map to track unique flashcards by both ID and content
+    const uniqueById = new Map();
+    const uniqueByContent = new Map();
+    
+    for (const card of rawFlashcards) {
+      // First deduplicate by ID (most reliable)
+      if (!uniqueById.has(card.id)) {
+        uniqueById.set(card.id, card);
+      }
+      
+      // Also deduplicate by normalized content (in case of duplicates with different IDs)
+      const normalizedFront = card.front?.trim().toLowerCase().replace(/\s+/g, ' ') || '';
+      const normalizedBack = card.back?.trim().toLowerCase().replace(/\s+/g, ' ') || '';
+      const contentKey = `${normalizedFront}|${normalizedBack}`;
+      
+      if (!uniqueByContent.has(contentKey)) {
+        uniqueByContent.set(contentKey, card);
+      }
+    }
+
+    // Use ID-based deduplication as primary
+    const uniqueCards = Array.from(uniqueById.values());
+    
+    // Shuffle array using Fisher-Yates algorithm
+    const cardsToShuffle = [...uniqueCards];
+    for (let i = cardsToShuffle.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cardsToShuffle[i], cardsToShuffle[j]] = [cardsToShuffle[j], cardsToShuffle[i]];
+    }
+
+    // Limit to 8 cards and ensure no duplicates by both ID and content
+    const limitedCards: any[] = [];
+    const seenIds = new Set();
+    const seenContent = new Set();
+    
+    for (const card of cardsToShuffle) {
+      if (limitedCards.length >= 8) break;
+      
+      // Check both ID and content to prevent any duplicates
+      const normalizedFront = card.front?.trim().toLowerCase().replace(/\s+/g, ' ') || '';
+      const normalizedBack = card.back?.trim().toLowerCase().replace(/\s+/g, ' ') || '';
+      const contentKey = `${normalizedFront}|${normalizedBack}`;
+      
+      if (!seenIds.has(card.id) && !seenContent.has(contentKey)) {
+        seenIds.add(card.id);
+        seenContent.add(contentKey);
+        limitedCards.push(card);
+      }
+    }
+
+    setShuffledFlashcards(limitedCards);
+    setCurrentIndex(0); // Reset index when new cards are loaded
+    hasInitialized.current = id || null;
+  }, [rawFlashcards, id]);
+
+  const flashcards = shuffledFlashcards;
+
+  // Reset flip state when currentIndex changes
+  useEffect(() => {
+    setIsFlipped(false);
+  }, [currentIndex]);
+
+  // Reset index if out of bounds after deduplication
+  useEffect(() => {
+    if (flashcards && currentIndex >= flashcards.length && flashcards.length > 0) {
+      setCurrentIndex(0);
+    }
+  }, [flashcards, currentIndex]);
 
   const updateFlashcard = useMutation({
     mutationFn: async ({ flashcardId, difficulty }: { flashcardId: string; difficulty: "easy" | "medium" | "hard" }) => {
@@ -156,16 +250,16 @@ const FlashcardStudy = () => {
 
   return (
     <DashboardLayout>
-      <div className="max-w-4xl mx-auto space-y-6 md:space-y-8 p-4 sm:p-6 animate-fade-in-up">
-        {/* Header with Green/Teal Theme */}
+      <div className="max-w-5xl mx-auto space-y-6 md:space-y-8 p-4 sm:p-6 animate-fade-in-up">
+        {/* Header with Emerald/Teal Theme */}
         <div className="relative">
-          <div className="absolute -inset-4 bg-gradient-to-r from-emerald-500/20 via-green-600/20 to-teal-500/20 blur-3xl opacity-30 animate-pulse-glow" />
-          <div className="relative glass rounded-2xl p-4 sm:p-6 border border-border/20 transition-all duration-300">
+          <div className="absolute -inset-4 bg-gradient-to-r from-emerald-500/20 via-teal-500/20 to-emerald-500/20 blur-3xl opacity-30 animate-pulse-glow" />
+          <div className="relative glass rounded-2xl p-4 sm:p-6 border border-border/20 transition-all duration-300 shadow-lg shadow-emerald-500/10">
             <div className="flex items-center gap-4 mb-4">
               <Button
                 variant="outline"
                 onClick={() => navigate("/flashcards")}
-                className="gap-2 glass"
+                className="gap-2 glass border-emerald-500/20 hover:border-emerald-500/40 hover:bg-emerald-500/10"
               >
                 <ArrowLeft className="w-4 h-4" />
                 Back
@@ -174,7 +268,7 @@ const FlashcardStudy = () => {
             
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
               <div className="space-y-1">
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold flex items-center gap-2 sm:gap-3 bg-gradient-to-r from-emerald-500 via-green-600 to-teal-500 bg-clip-text text-transparent">
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold flex items-center gap-2 sm:gap-3 bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-500 bg-clip-text text-transparent">
                   <RotateCcw className="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 text-emerald-500 animate-pulse" />
                   Study Session
                 </h1>
@@ -191,11 +285,11 @@ const FlashcardStudy = () => {
               </div>
             </div>
           
-            {/* Progress Bar with Green/Teal Theme */}
+            {/* Progress Bar with Emerald/Teal Theme */}
             <div className="space-y-2">
               <Progress 
                 value={progress} 
-                className="h-2.5 sm:h-3 bg-secondary/50 transition-all duration-300 [&>div]:bg-gradient-to-r [&>div]:from-emerald-500 [&>div]:to-teal-600" 
+                className="h-3 bg-secondary/50 transition-all duration-300 [&>div]:bg-gradient-to-r [&>div]:from-emerald-500 [&>div]:to-teal-600 [&>div]:shadow-lg [&>div]:shadow-emerald-500/30" 
               />
               <div className="flex justify-between text-xs sm:text-sm text-muted-foreground">
                 <span>{currentIndex + 1} reviewed</span>
@@ -205,69 +299,104 @@ const FlashcardStudy = () => {
           </div>
         </div>
 
-        {/* 3D Flip Card with FIXED Animation */}
-        <div className="relative perspective-1000">
+        {/* PREMIUM 3D Flip Card - Stable & Modern */}
+        <div className="relative perspective-1000" style={{ minHeight: '500px' }}>
           <div 
-            className={`flip-card-container ${isFlipped ? 'flipped' : ''}`}
+            key={`card-${currentIndex}`}
+            className={cn(
+              "flip-card-container",
+              isFlipped && "flipped"
+            )}
             onClick={() => setIsFlipped(!isFlipped)}
+            style={{ cursor: 'pointer' }}
           >
-            {/* Front of Card (Question) */}
+            {/* Front of Card (Question) - Premium Design */}
             <GlassCard 
-              className={`flip-card-face flip-card-front absolute inset-0 h-[400px] sm:h-[450px] cursor-pointer border-2 border-emerald-500/20 shadow-lg shadow-emerald-500/20 relative overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 hover:shadow-glow hover:shadow-emerald-500/40 hover:border-emerald-500/40`}
+              className={cn(
+                "flip-card-face flip-card-front",
+                "border-2 border-emerald-500/30",
+                "shadow-2xl shadow-emerald-500/20",
+                "bg-gradient-to-br from-card via-card to-emerald-500/5",
+                "backdrop-blur-xl",
+                "rounded-2xl",
+                "overflow-hidden"
+              )}
             >
-              {/* Background Glow Effect */}
-              <div className="absolute -inset-1 bg-gradient-to-r from-emerald-500/20 to-teal-500/20 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
+              {/* Premium Background Effects */}
+              <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 via-transparent to-teal-500/10 opacity-60" />
+              <div className="absolute -inset-1 bg-gradient-to-r from-emerald-500/20 to-teal-500/20 blur-2xl opacity-40 -z-10" />
               
-              {/* Gradient Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-teal-500/5 opacity-0 hover:opacity-100 transition-opacity duration-500" />
+              {/* Decorative Corner Accents */}
+              <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-emerald-500/20 to-transparent rounded-bl-full" />
+              <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-teal-500/20 to-transparent rounded-tr-full" />
               
-              <GlassCardContent className="pt-6 w-full h-full flex flex-col items-center justify-center relative z-10">
-                <div className="text-center space-y-4 sm:space-y-6 px-4 sm:px-8">
-                  <div className="flex items-center justify-center gap-2 text-xs sm:text-sm text-emerald-600 mb-2 sm:mb-4 animate-pulse">
-                    <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5" />
-                    <span className="font-medium">Click to reveal answer</span>
+              <GlassCardContent className="pt-8 pb-8 w-full h-full flex flex-col items-center justify-center relative z-10 px-6 sm:px-8">
+                <div className="text-center space-y-6 w-full">
+                  {/* Premium Header Badge */}
+                  <div className="flex items-center justify-center gap-2 mb-4">
+                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-emerald-500/20 to-teal-500/20 border border-emerald-500/30 backdrop-blur-sm">
+                      <Sparkles className="w-4 h-4 text-emerald-500 animate-pulse" />
+                      <span className="text-xs sm:text-sm font-semibold text-emerald-600">Click to reveal answer</span>
+                    </div>
                   </div>
 
-                  <div className="text-xl sm:text-2xl md:text-3xl font-bold px-2 sm:px-4 leading-relaxed text-foreground hover:text-emerald-600 transition-colors duration-300">
-                    {currentCard.front}
+                  {/* Question Text - Premium Typography */}
+                  <div className="min-h-[200px] flex items-center justify-center">
+                    <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold leading-tight text-foreground px-4">
+                      {currentCard.front}
+                    </h2>
                   </div>
 
-                  <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-emerald-500/10 border border-emerald-500/20 transition-all duration-300">
-                    <Target className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600" />
-                    <span className="text-xs sm:text-sm font-medium text-emerald-600">Question</span>
+                  {/* Premium Footer Badge */}
+                  <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500/15 to-teal-500/15 border-2 border-emerald-500/30 shadow-lg shadow-emerald-500/10">
+                    <Target className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-500" />
+                    <span className="text-sm sm:text-base font-semibold text-emerald-600">Question</span>
                   </div>
                 </div>
               </GlassCardContent>
             </GlassCard>
 
-            {/* Back of Card (Answer) - FIXED */}
+            {/* Back of Card (Answer) - Premium Design */}
             <GlassCard 
-              className={`flip-card-face flip-card-back absolute inset-0 h-[400px] sm:h-[450px] cursor-pointer border-2 border-teal-500/20 shadow-lg shadow-teal-500/20 relative overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 hover:shadow-glow hover:shadow-teal-500/40 hover:border-teal-500/40`}
-              style={{
-                backfaceVisibility: 'hidden',
-                WebkitBackfaceVisibility: 'hidden'
-              }}
+              className={cn(
+                "flip-card-face flip-card-back",
+                "border-2 border-teal-500/30",
+                "shadow-2xl shadow-teal-500/20",
+                "bg-gradient-to-br from-card via-card to-teal-500/5",
+                "backdrop-blur-xl",
+                "rounded-2xl",
+                "overflow-hidden"
+              )}
             >
-              {/* Background Glow Effect */}
-              <div className="absolute -inset-1 bg-gradient-to-r from-teal-500/20 to-emerald-500/20 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
+              {/* Premium Background Effects */}
+              <div className="absolute inset-0 bg-gradient-to-br from-teal-500/10 via-transparent to-emerald-500/10 opacity-60" />
+              <div className="absolute -inset-1 bg-gradient-to-r from-teal-500/20 to-emerald-500/20 blur-2xl opacity-40 -z-10" />
               
-              {/* Gradient Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-br from-teal-500/5 via-transparent to-emerald-500/5 opacity-0 hover:opacity-100 transition-opacity duration-500" />
+              {/* Decorative Corner Accents */}
+              <div className="absolute top-0 left-0 w-32 h-32 bg-gradient-to-br from-teal-500/20 to-transparent rounded-br-full" />
+              <div className="absolute bottom-0 right-0 w-24 h-24 bg-gradient-to-tl from-emerald-500/20 to-transparent rounded-tl-full" />
               
-              <GlassCardContent className="pt-6 w-full h-full flex flex-col items-center justify-center relative z-10">
-                <div className="text-center space-y-4 sm:space-y-6 px-4 sm:px-8">
-                  <div className="flex items-center justify-center gap-2 text-xs sm:text-sm text-teal-600 mb-2 sm:mb-4 animate-pulse">
-                    <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5" />
-                    <span className="font-medium">Rate your understanding</span>
+              <GlassCardContent className="pt-8 pb-8 w-full h-full flex flex-col items-center justify-center relative z-10 px-6 sm:px-8">
+                <div className="text-center space-y-6 w-full">
+                  {/* Premium Header Badge */}
+                  <div className="flex items-center justify-center gap-2 mb-4">
+                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-teal-500/20 to-emerald-500/20 border border-teal-500/30 backdrop-blur-sm">
+                      <CheckCircle className="w-4 h-4 text-teal-500 animate-pulse" />
+                      <span className="text-xs sm:text-sm font-semibold text-teal-600">Rate your understanding</span>
+                    </div>
                   </div>
 
-                  <div className="text-xl sm:text-2xl md:text-3xl font-bold px-2 sm:px-4 leading-relaxed text-foreground hover:text-teal-600 transition-colors duration-300">
-                    {currentCard.back}
+                  {/* Answer Text - Premium Typography */}
+                  <div className="min-h-[200px] flex items-center justify-center">
+                    <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold leading-tight text-foreground px-4">
+                      {currentCard.back}
+                    </h2>
                   </div>
 
-                  <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-teal-500/10 border border-teal-500/20 transition-all duration-300">
-                    <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-teal-600 animate-pulse" />
-                    <span className="text-xs sm:text-sm font-medium text-teal-600">Answer</span>
+                  {/* Premium Footer Badge */}
+                  <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-teal-500/15 to-emerald-500/15 border-2 border-teal-500/30 shadow-lg shadow-teal-500/10">
+                    <Zap className="w-4 h-4 sm:w-5 sm:h-5 text-teal-500 animate-pulse" />
+                    <span className="text-sm sm:text-base font-semibold text-teal-600">Answer</span>
                   </div>
                 </div>
               </GlassCardContent>
@@ -275,60 +404,60 @@ const FlashcardStudy = () => {
           </div>
         </div>
 
-        {/* Difficulty Rating Buttons with Green/Teal Theme */}
+        {/* Difficulty Rating Buttons - Premium Design with Orange/Amber Theme */}
         {isFlipped && (
-          <div className="grid grid-cols-3 gap-2 sm:gap-4 animate-fade-in">
+          <div className="grid grid-cols-3 gap-3 sm:gap-4 animate-fade-in">
             <Button
               onClick={() => handleDifficulty("hard")}
               variant="outline"
               size="lg"
-              className="h-16 sm:h-20 flex flex-col gap-1 sm:gap-2 border-2 border-red-500/50 bg-red-500/5 text-red-600 hover:bg-red-500 hover:text-red-50 hover:scale-105 hover:shadow-glow transition-all duration-300 group"
+              className="h-20 sm:h-24 flex flex-col gap-2 border-2 border-red-500/50 bg-red-500/5 hover:bg-red-500 hover:text-red-50 hover:scale-105 hover:shadow-xl hover:shadow-red-500/30 transition-all duration-300 group rounded-xl"
             >
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-red-500 animate-pulse" />
-                <span className="font-bold text-sm sm:text-lg">Hard</span>
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full bg-red-500 animate-pulse shadow-lg shadow-red-500/50" />
+                <span className="font-bold text-base sm:text-lg">Hard</span>
               </div>
-              <span className="text-[10px] sm:text-xs opacity-70 group-hover:opacity-100">Review tomorrow</span>
+              <span className="text-xs opacity-70 group-hover:opacity-100 font-medium">Review tomorrow</span>
             </Button>
             <Button
               onClick={() => handleDifficulty("medium")}
               variant="outline"
               size="lg"
-              className="h-16 sm:h-20 flex flex-col gap-1 sm:gap-2 border-2 border-yellow-500/50 bg-yellow-500/5 text-yellow-600 hover:bg-yellow-500 hover:text-yellow-50 hover:scale-105 hover:shadow-glow transition-all duration-300 group"
+              className="h-20 sm:h-24 flex flex-col gap-2 border-2 border-amber-500/50 bg-amber-500/5 hover:bg-amber-500 hover:text-amber-50 hover:scale-105 hover:shadow-xl hover:shadow-amber-500/30 transition-all duration-300 group rounded-xl"
             >
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-yellow-500 animate-pulse" />
-                <span className="font-bold text-sm sm:text-lg">Medium</span>
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full bg-amber-500 animate-pulse shadow-lg shadow-amber-500/50" />
+                <span className="font-bold text-base sm:text-lg">Medium</span>
               </div>
-              <span className="text-[10px] sm:text-xs opacity-70 group-hover:opacity-100">Review in 3 days</span>
+              <span className="text-xs opacity-70 group-hover:opacity-100 font-medium">Review in 3 days</span>
             </Button>
             <Button
               onClick={() => handleDifficulty("easy")}
               variant="outline"
               size="lg"
-              className="h-16 sm:h-20 flex flex-col gap-1 sm:gap-2 border-2 border-emerald-500/50 bg-emerald-500/5 text-emerald-600 hover:bg-emerald-500 hover:text-emerald-50 hover:scale-105 hover:shadow-glow transition-all duration-300 group"
+              className="h-20 sm:h-24 flex flex-col gap-2 border-2 border-emerald-500/50 bg-emerald-500/5 hover:bg-emerald-500 hover:text-emerald-50 hover:scale-105 hover:shadow-xl hover:shadow-emerald-500/30 transition-all duration-300 group rounded-xl"
             >
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="font-bold text-sm sm:text-lg">Easy</span>
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse shadow-lg shadow-emerald-500/50" />
+                <span className="font-bold text-base sm:text-lg">Easy</span>
               </div>
-              <span className="text-[10px] sm:text-xs opacity-70 group-hover:opacity-100">Review in a week</span>
+              <span className="text-xs opacity-70 group-hover:opacity-100 font-medium">Review in a week</span>
             </Button>
           </div>
         )}
 
-        {/* Navigation Buttons */}
-        <div className="flex justify-between gap-2 sm:gap-4">
+        {/* Navigation Buttons - Premium Design */}
+        <div className="flex justify-between gap-3 sm:gap-4">
           <Button
             variant="outline"
             size="lg"
             onClick={handlePrevious}
             disabled={currentIndex === 0}
-            className="gap-1.5 sm:gap-2 glass border-border/50 hover:border-emerald-500/50 hover:bg-emerald-500/10 disabled:opacity-30 transition-all duration-300 flex-1 sm:flex-initial"
+            className="gap-2 glass border-emerald-500/30 hover:border-emerald-500/50 hover:bg-emerald-500/10 disabled:opacity-30 transition-all duration-300 flex-1 sm:flex-initial rounded-xl shadow-lg hover:shadow-xl"
           >
-            <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-            <span className="hidden sm:inline">Previous</span>
-            <span className="sm:hidden">Prev</span>
+            <ChevronLeft className="w-5 h-5" />
+            <span className="hidden sm:inline font-semibold">Previous</span>
+            <span className="sm:hidden font-semibold">Prev</span>
           </Button>
 
           <Button
@@ -336,35 +465,35 @@ const FlashcardStudy = () => {
             size="lg"
             onClick={handleNext}
             disabled={currentIndex === flashcards.length - 1}
-            className="gap-1.5 sm:gap-2 glass border-border/50 hover:border-emerald-500/50 hover:bg-emerald-500/10 disabled:opacity-30 transition-all duration-300 flex-1 sm:flex-initial"
+            className="gap-2 glass border-emerald-500/30 hover:border-emerald-500/50 hover:bg-emerald-500/10 disabled:opacity-30 transition-all duration-300 flex-1 sm:flex-initial rounded-xl shadow-lg hover:shadow-xl"
           >
-            <span className="hidden sm:inline">Next</span>
-            <span className="sm:hidden">Next</span>
-            <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+            <span className="hidden sm:inline font-semibold">Next</span>
+            <span className="sm:hidden font-semibold">Next</span>
+            <ChevronRight className="w-5 h-5" />
           </Button>
         </div>
 
-        {/* Study Progress Stats with Green/Teal Theme */}
-        <GlassCard className="border-border/20 transition-all duration-300">
-          <GlassCardContent className="pt-4 sm:pt-6">
-            <div className="flex items-center gap-2.5 sm:gap-3 mb-3 sm:mb-4">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/30">
-                <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+        {/* Study Progress Stats - Premium Design with Emerald/Teal Theme */}
+        <GlassCard className="border-emerald-500/20 shadow-xl transition-all duration-300 rounded-2xl">
+          <GlassCardContent className="pt-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/30">
+                <TrendingUp className="w-5 h-5 text-white" />
               </div>
-              <h3 className="text-lg sm:text-xl font-bold text-foreground">Session Progress</h3>
+              <h3 className="text-xl font-bold text-foreground">Session Progress</h3>
             </div>
-            <div className="grid grid-cols-3 gap-2 sm:gap-4">
-              <div className="space-y-0.5 sm:space-y-1 p-2.5 sm:p-4 rounded-lg bg-emerald-500/5 border border-emerald-500/20 transition-all duration-300 hover:bg-emerald-500/10 hover:border-emerald-500/30">
-                <p className="text-[10px] sm:text-xs text-muted-foreground">Easy</p>
-                <p className="text-xl sm:text-2xl font-bold text-emerald-600">{studyStats.easy}</p>
+            <div className="grid grid-cols-3 gap-3 sm:gap-4">
+              <div className="space-y-1 p-4 rounded-xl bg-gradient-to-br from-emerald-500/10 to-emerald-500/5 border-2 border-emerald-500/20 transition-all duration-300 hover:bg-emerald-500/15 hover:border-emerald-500/30 hover:scale-105 shadow-lg">
+                <p className="text-xs text-muted-foreground font-medium">Easy</p>
+                <p className="text-2xl sm:text-3xl font-bold text-emerald-600">{studyStats.easy}</p>
               </div>
-              <div className="space-y-0.5 sm:space-y-1 p-2.5 sm:p-4 rounded-lg bg-yellow-500/5 border border-yellow-500/20 transition-all duration-300 hover:bg-yellow-500/10 hover:border-yellow-500/30">
-                <p className="text-[10px] sm:text-xs text-muted-foreground">Medium</p>
-                <p className="text-xl sm:text-2xl font-bold text-yellow-600">{studyStats.medium}</p>
+              <div className="space-y-1 p-4 rounded-xl bg-gradient-to-br from-amber-500/10 to-amber-500/5 border-2 border-amber-500/20 transition-all duration-300 hover:bg-amber-500/15 hover:border-amber-500/30 hover:scale-105 shadow-lg">
+                <p className="text-xs text-muted-foreground font-medium">Medium</p>
+                <p className="text-2xl sm:text-3xl font-bold text-amber-600">{studyStats.medium}</p>
               </div>
-              <div className="space-y-0.5 sm:space-y-1 p-2.5 sm:p-4 rounded-lg bg-red-500/5 border border-red-500/20 transition-all duration-300 hover:bg-red-500/10 hover:border-red-500/30">
-                <p className="text-[10px] sm:text-xs text-muted-foreground">Hard</p>
-                <p className="text-xl sm:text-2xl font-bold text-red-600">{studyStats.hard}</p>
+              <div className="space-y-1 p-4 rounded-xl bg-gradient-to-br from-red-500/10 to-red-500/5 border-2 border-red-500/20 transition-all duration-300 hover:bg-red-500/15 hover:border-red-500/30 hover:scale-105 shadow-lg">
+                <p className="text-xs text-muted-foreground font-medium">Hard</p>
+                <p className="text-2xl sm:text-3xl font-bold text-red-600">{studyStats.hard}</p>
               </div>
             </div>
           </GlassCardContent>

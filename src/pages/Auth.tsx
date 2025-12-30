@@ -1,17 +1,20 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { Mail, Lock, Sparkles, Check, Brain, Zap, Target } from "lucide-react";
+import { Mail, Lock, Sparkles, Check, Zap, Target } from "lucide-react";
+import LogoMark from "@/components/ui/logo-mark";
 
 const Auth = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [loading, setLoading] = useState(false);
-  const [isSignUp, setIsSignUp] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialMode = searchParams.get("mode");
+  const [isSignUp, setIsSignUp] = useState(initialMode === "signup");
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -53,7 +56,7 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen flex gradient-mesh particles">
+    <div className="min-h-screen flex auth-bg particles">
       {/* Left Hero Section */}
       <div className="hidden lg:flex lg:w-1/2 relative items-center justify-center p-8 xl:p-16">
         <div className="max-w-2xl space-y-6 xl:space-y-8 animate-fade-in-up">
@@ -73,7 +76,7 @@ const Auth = () => {
           
           <div className="space-y-3 xl:space-y-4 pt-6 xl:pt-8">
             {[
-              { icon: Brain, text: "AI-Powered Summaries" },
+              { icon: LogoMark, text: "AI-Powered Summaries" },
               { icon: Zap, text: "Instant Quiz Generation" },
               { icon: Target, text: "Smart Flashcards" },
               { icon: Sparkles, text: "Personalized Learning" }
@@ -100,10 +103,10 @@ const Auth = () => {
       {/* Right Login Form Section */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-6 md:p-8">
         <div className="w-full max-w-md space-y-6 md:space-y-8 animate-fade-in-up" style={{ animationDelay: "0.2s" }}>
-          {/* Logo - Updated to use Brain icon */}
+          {/* Logo */}
           <div className="text-center">
             <div className="relative inline-flex items-center justify-center w-16 h-16 rounded-full gradient-primary shadow-glow-primary mb-4 group">
-              <Brain className="w-8 h-8 text-white animate-pulse group-hover:animate-bounce transition-transform duration-300" />
+              <LogoMark className="w-8 h-8 text-white animate-pulse group-hover:animate-bounce transition-transform duration-300" />
               {/* Sparkle effect */}
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                 <Sparkles className="w-3 h-3 text-white/80 absolute top-1 right-1 animate-ping" />
@@ -114,7 +117,7 @@ const Auth = () => {
             </div>
             <h2 className="text-3xl font-bold text-gradient">Study Buddy</h2>
             <p className="text-muted-foreground mt-2 flex items-center justify-center gap-1">
-              <Brain className="w-3 h-3" />
+              <LogoMark className="w-3 h-3" />
               {isSignUp ? "Create your account" : "Welcome back"}
             </p>
           </div>
@@ -180,19 +183,15 @@ const Auth = () => {
           <div className="text-center">
             <p className="text-sm text-muted-foreground">
               {isSignUp ? "Already have an account?" : "Don't have an account?"}{" "}
-              <button
+              <Link
+                to={`/auth?mode=${isSignUp ? "signin" : "signup"}`}
                 onClick={() => setIsSignUp(!isSignUp)}
                 className="font-medium text-primary hover:text-accent transition-colors"
+                role="button"
+                aria-pressed={isSignUp ? "true" : "false"}
               >
                 {isSignUp ? "Sign in" : "Sign up"}
-              </button>
-            </p>
-          </div>
-
-          {/* Demo credentials */}
-          <div className="glass rounded-lg p-4 border-frosted">
-            <p className="text-xs text-muted-foreground text-center font-mono">
-              Demo: demo@example.com / password123
+              </Link>
             </p>
           </div>
         </div>

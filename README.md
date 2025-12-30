@@ -1,73 +1,113 @@
-# Welcome to your Lovable project
+# Study Buddy
 
-## Project info
+An AI-powered study and productivity platform that helps students learn smarter and faster through intelligent note-taking, automated summaries, interactive quizzes, and spaced repetition flashcards.
 
-**URL**: https://lovable.dev/projects/7ebc2fe2-12ca-4f77-81fe-2778a1fcbee6
+## Features
 
-## How can I edit this code?
+- **Smart Notes**: Create and organize your study notes with rich text support
+- **AI Summaries**: Automatically generate concise summaries of your notes using AI
+- **Interactive Quizzes**: Generate comprehensive quizzes from your notes to test your knowledge
+- **Flashcards**: Create and study flashcards with spaced repetition for effective memorization
+- **Progress Tracking**: Monitor your learning progress with detailed analytics and statistics
+- **Modern UI**: Beautiful, responsive interface with dark mode support
 
-There are several ways of editing your application.
+## Tech Stack
 
-**Use Lovable**
+- **Frontend**: React 18 + TypeScript
+- **Styling**: Tailwind CSS with custom design system
+- **UI Components**: Radix UI + shadcn/ui
+- **State Management**: TanStack Query (React Query)
+- **Routing**: React Router v6
+- **Backend**: Supabase (PostgreSQL + Edge Functions)
+- **AI Integration**: OpenAI-compatible API
+- **Build Tool**: Vite
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/7ebc2fe2-12ca-4f77-81fe-2778a1fcbee6) and start prompting.
+## Getting Started
 
-Changes made via Lovable will be committed automatically to this repo.
+### Prerequisites
 
-**Use your preferred IDE**
+- Node.js 18+ or Bun
+- npm, yarn, or bun
+- Supabase account and project
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+### Installation
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+1. Clone the repository:
+```bash
+git clone <repository-url>
+cd study-buddy
 ```
 
-**Edit a file directly in GitHub**
+2. Install dependencies:
+```bash
+npm install
+# or
+bun install
+```
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+3. Set up environment variables:
+Create a `.env.local` file in the root directory:
+```env
+VITE_SUPABASE_URL=your_supabase_url
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+```
 
-**Use GitHub Codespaces**
+4. Set up Supabase Edge Functions:
+Configure your Supabase Edge Functions with the required environment variables:
+- `LOVABLE_API_KEY`: Your AI API key for generating summaries, quizzes, and flashcards
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+5. Run the development server:
+```bash
+npm run dev
+# or
+bun dev
+```
 
-## What technologies are used for this project?
+The app will be available at `http://localhost:8080`
 
-This project is built with:
+## Project Structure
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+```
+study-buddy/
+├── src/
+│   ├── components/        # React components
+│   │   ├── dashboard/    # Dashboard-specific components
+│   │   └── ui/           # Reusable UI components
+│   ├── pages/            # Page components
+│   ├── hooks/            # Custom React hooks
+│   ├── lib/              # Utility functions
+│   ├── integrations/     # Third-party integrations
+│   └── assets/           # Static assets
+├── supabase/
+│   ├── functions/        # Edge Functions
+│   └── migrations/       # Database migrations
+└── public/               # Public assets
+```
 
-## How can I deploy this project?
+## Available Scripts
 
-Simply open [Lovable](https://lovable.dev/projects/7ebc2fe2-12ca-4f77-81fe-2778a1fcbee6) and click on Share -> Publish.
+- `npm run dev` - Start development server
+- `npm run build` - Build for production
+- `npm run preview` - Preview production build
+- `npm run lint` - Run ESLint
 
-## Can I connect a custom domain to my Lovable project?
+## Database Schema
 
-Yes, you can!
+The project uses Supabase PostgreSQL with the following main tables:
+- `notes` - User notes with content and AI-generated summaries
+- `quizzes` - Generated quizzes with questions and answers
+- `flashcards` - Flashcard sets for spaced repetition
+- `quiz_attempts` - User quiz attempt history
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+## Contributing
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+## License
+
+This project is private and proprietary.
+
+## Support
+
+For issues and questions, please open an issue in the repository.
+

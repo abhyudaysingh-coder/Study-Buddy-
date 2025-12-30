@@ -2,7 +2,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { GlassCard, GlassCardContent, GlassCardDescription, GlassCardHeader, GlassCardTitle } from "@/components/ui/glass-card";
-import { Trophy, Award, Star, Zap, BookOpen, Brain, Target, Crown } from "lucide-react";
+import { Trophy, Award, Star, Zap, BookOpen, Target, Crown } from "lucide-react";
+import LogoMark from "@/components/ui/logo-mark";
 import { Badge } from "@/components/ui/badge";
 
 interface Achievement {
@@ -115,7 +116,7 @@ export const AchievementBadges = () => {
           id: "knowledge_seeker",
           title: "Knowledge Seeker",
           description: "Study for 5 consecutive days",
-          icon: Brain,
+          icon: LogoMark,
           color: "text-indigo-500",
           gradient: "from-indigo-500 to-purple-500",
           unlocked: streakDays >= 5,

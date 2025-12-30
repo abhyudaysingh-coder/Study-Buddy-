@@ -6,46 +6,72 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-// Intelligent question count calculator
+// Enhanced question count calculator with better scaling
 function calculateOptimalQuestionCount(content: string): number {
   const wordCount = content.trim().split(/\s+/).length;
   const paragraphCount = content.split(/\n\s*\n/).filter(p => p.trim().length > 0).length;
-  const conceptIndicators = (content.match(/\b(define|concept|principle|theory|method|process|formula|law|rule|technique)\b/gi) || []).length;
+  const conceptIndicators = (content.match(/\b(define|concept|principle|theory|method|process|formula|law|rule|technique|approach|strategy|framework)\b/gi) || []).length;
   const listItems = (content.match(/[\n\r]\s*[-•*]\s/g) || []).length;
-  const numericalData = (content.match(/\d+/g) || []).length;
+  const headings = (content.match(/^#+\s+.+$/gm) || []).length;
+  const codeBlocks = (content.match(/```[\s\S]*?```/g) || []).length;
 
-  // Base question count based on content length
-  let questionCount = Math.max(3, Math.floor(wordCount / 100)); // 1 question per ~100 words
+  // Base calculation: Target 20-25 questions for typical content
+  // Start with a higher base count (1 question per ~40-50 words for 20-25 questions)
+  let questionCount = Math.max(20, Math.floor(wordCount / 50));
 
-  // Adjust based on content density and structure
-  if (conceptIndicators > 5) questionCount += Math.floor(conceptIndicators / 3);
+  // Bonus for rich content
+  if (conceptIndicators > 3) questionCount += Math.floor(conceptIndicators / 2);
   if (listItems > 3) questionCount += Math.floor(listItems / 2);
-  if (paragraphCount > 3) questionCount += Math.floor(paragraphCount / 2);
-  if (numericalData > 10) questionCount += 2;
+  if (headings > 2) questionCount += headings;
+  if (codeBlocks > 0) questionCount += codeBlocks * 2;
+  if (paragraphCount > 5) questionCount += Math.floor(paragraphCount / 2);
 
-  // Content complexity multipliers
-  if (wordCount > 500) questionCount *= 1.2;
-  if (wordCount > 1000) questionCount *= 1.3;
-  if (wordCount > 2000) questionCount *= 1.4;
+  // Scale based on content length with smoother progression
+  if (wordCount > 500) questionCount = Math.floor(questionCount * 1.1);
+  if (wordCount > 1000) questionCount = Math.floor(questionCount * 1.15);
+  if (wordCount > 2000) questionCount = Math.floor(questionCount * 1.2);
+  if (wordCount > 3000) questionCount = Math.floor(questionCount * 1.25);
 
-  // Smart bounds: minimum 3, maximum 25, with sweet spots
-  return Math.min(25, Math.max(3, Math.round(questionCount)));
+  // Cap between 20 and 30 questions (target range: 20-25)
+  return Math.min(30, Math.max(20, Math.round(questionCount)));
 }
 
-// Generate content analysis for better question targeting
-function analyzeContent(content: string) {
-  const sections = content.split(/\n\s*\n/).filter(p => p.trim().length > 0);
-  const keyTerms = content.match(/\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*\b/g) || [];
-  const definitions = content.match(/[^.!?]*\b(?:is|are|means|refers to|defined as)\b[^.!?]*/gi) || [];
+// Improved JSON extraction with multiple fallback strategies
+function extractJSON(text: string): any[] {
+  // Strategy 1: Remove markdown code fences
+  let cleaned = text.replace(/```(?:json)?\n?/g, '').trim();
   
-  return {
-    sections: sections.length,
-    keyTerms: [...new Set(keyTerms)].slice(0, 10), // Top 10 unique terms
-    hasDefinitions: definitions.length > 0,
-    hasNumerical: /\d+/.test(content),
-    hasLists: /[\n\r]\s*[-•*]\s/.test(content),
-    complexity: content.length > 1000 ? 'high' : content.length > 500 ? 'medium' : 'basic'
-  };
+  // Strategy 2: Extract array if embedded in text
+  const arrayMatch = cleaned.match(/\[[\s\S]*\]/);
+  if (arrayMatch) {
+    cleaned = arrayMatch[0];
+  }
+  
+  // Strategy 3: Try to parse
+  try {
+    const parsed = JSON.parse(cleaned);
+    return Array.isArray(parsed) ? parsed : [parsed];
+  } catch (e) {
+    // Strategy 4: Try to fix common JSON issues
+    cleaned = cleaned
+      .replace(/,(\s*[}\]])/g, '$1') // Remove trailing commas
+      .replace(/(['"])?([a-zA-Z0-9_]+)(['"])?:/g, '"$2":') // Quote unquoted keys
+      .replace(/\n/g, ' '); // Remove newlines
+    
+    return JSON.parse(cleaned);
+  }
+}
+
+// Validate question structure
+function validateQuestions(questions: any[]): boolean {
+  return questions.every(q => 
+    q.question && 
+    Array.isArray(q.options) && 
+    q.options.length >= 3 && 
+    typeof q.answer_index === 'number' &&
+    q.answer_index >= 0 &&
+    q.answer_index < q.options.length
+  );
 }
 
 serve(async (req) => {
@@ -55,51 +81,51 @@ serve(async (req) => {
 
   try {
     const { noteId, content, title } = await req.json();
+    
+    // Validate input
+    if (!content || content.trim().length < 50) {
+      throw new Error('Content is too short to generate meaningful questions (minimum 50 characters)');
+    }
+
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
+    if (!LOVABLE_API_KEY) {
+      throw new Error('API key not configured');
+    }
 
     // Calculate optimal question count
     const questionCount = calculateOptimalQuestionCount(content);
-    const analysis = analyzeContent(content);
+    console.log(`Generating ${questionCount} questions for ${content.length} characters`);
 
-    console.log(`Generating ${questionCount} questions for content with ${content.length} characters`);
-
-    // Enhanced AI prompt for better question generation
-    const enhancedPrompt = `
-Generate exactly ${questionCount} high-quality multiple-choice questions from this educational content.
-
-CONTENT ANALYSIS:
-- Length: ${content.length} characters
-- Complexity: ${analysis.complexity}
-- Key terms: ${analysis.keyTerms.join(', ')}
-- Has definitions: ${analysis.hasDefinitions}
-- Has numerical data: ${analysis.hasNumerical}
+    // Enhanced prompt with better instructions
+    const prompt = `Generate EXACTLY ${questionCount} high-quality multiple-choice questions from the content below. You MUST generate ${questionCount} questions - no more, no less.
 
 REQUIREMENTS:
-1. Create ${questionCount} questions that test different aspects:
-   - ${Math.ceil(questionCount * 0.4)} factual/recall questions
-   - ${Math.ceil(questionCount * 0.4)} conceptual/understanding questions  
-   - ${Math.floor(questionCount * 0.2)} analytical/application questions
+- Generate EXACTLY ${questionCount} questions (this is mandatory)
+- Each question should test understanding, not just memorization
+- Provide 4 options (A, B, C, D) for each question
+- Mix difficulty levels: easy, medium, and hard
+- Include brief explanations for correct answers
+- Ensure distractors (wrong answers) are plausible but clearly incorrect
+- Return ONLY valid JSON, no additional text
 
-2. Each question must:
-   - Be clear and unambiguous
-   - Have 4 distinct options
-   - Test important concepts from the content
-   - Include a brief explanation
-   - Vary in difficulty (mix of easy/medium/hard)
+OUTPUT FORMAT (strict JSON array):
+[
+  {
+    "question": "Clear, specific question text?",
+    "options": ["Option A", "Option B", "Option C", "Option D"],
+    "answer_index": 0,
+    "explanation_short": "Why this answer is correct",
+    "difficulty": "easy"
+  }
+]
 
-3. Question types to include:
-   ${analysis.hasDefinitions ? '- Definition-based questions' : ''}
-   ${analysis.hasNumerical ? '- Numerical/calculation questions' : ''}
-   ${analysis.hasLists ? '- List/categorization questions' : ''}
-   - Cause-effect relationships
-   - Compare/contrast concepts
-   - Application scenarios
+CONTENT TO ANALYZE:
+${content.slice(0, 8000)}
+`;
 
-Return ONLY valid JSON array format:
-[{"question":"...", "options":["A","B","C","D"], "answer_index":0, "explanation_short":"...", "difficulty":"easy|medium|hard"}]
-
-CONTENT:
-${content}`;
+    // Make API request with timeout
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 60000); // 60s timeout
 
     const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
       method: 'POST',
@@ -110,84 +136,112 @@ ${content}`;
       body: JSON.stringify({
         model: 'google/gemini-2.5-flash',
         messages: [
-          {
-            role: 'system',
-            content: 'You are an expert educational assessment creator. Generate diverse, high-quality multiple-choice questions that test comprehension at multiple cognitive levels. Return ONLY valid JSON arrays.'
+          { 
+            role: 'system', 
+            content: 'You are an expert educational assessment creator. Generate diverse, thoughtful multiple-choice questions. Always generate the EXACT number of questions requested. Return ONLY valid JSON arrays, no markdown or additional text.' 
           },
-          {
-            role: 'user',
-            content: enhancedPrompt
-          }
+          { role: 'user', content: prompt },
         ],
+        temperature: 0.7,
+        max_tokens: 8192,
       }),
+      signal: controller.signal,
     });
 
+    clearTimeout(timeoutId);
+
+    if (!response.ok) {
+      throw new Error(`AI API error: ${response.status} ${response.statusText}`);
+    }
+
     const data = await response.json();
-    const questionsText = data.choices[0].message.content;
-    let questions;
+    const questionsText = data.choices?.[0]?.message?.content;
 
-    try {
-      // Clean and parse JSON
-      const cleanedText = questionsText
-        .replace(/```json\n?|```\n?/g, '')
-        .replace(/^\s*```|\s*```$/g, '')
-        .trim();
-      
-      questions = JSON.parse(cleanedText);
-    } catch (parseError) {
-      console.error('JSON parsing failed:', parseError);
-      // Fallback: generate minimum questions
-      questions = [
-        {
-          question: "What is the main topic discussed in this content?",
-          options: ["Topic A", "Topic B", "Topic C", "Topic D"], 
-          answer_index: 0,
-          explanation_short: "Based on the content analysis.",
-          difficulty: "easy"
-        }
-      ];
+    if (!questionsText) {
+      throw new Error('No content received from AI');
     }
 
-    // Validate questions array
+    // Parse and validate questions
+    const questions = extractJSON(questionsText);
+
     if (!Array.isArray(questions) || questions.length === 0) {
-      throw new Error('Failed to generate valid questions');
+      throw new Error('AI did not return valid questions array');
     }
 
+    if (!validateQuestions(questions)) {
+      throw new Error('Generated questions failed validation');
+    }
+
+    // Ensure we got the expected number (allow 20% variance)
+    if (questions.length < questionCount * 0.8) {
+      console.warn(`Generated fewer questions than expected: ${questions.length} vs ${questionCount}`);
+    }
+
+    // Store in database
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
-    const authHeader = req.headers.get('Authorization')!;
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      throw new Error('Authorization header missing');
+    }
+
     const token = authHeader.replace('Bearer ', '');
-    const { data: { user } } = await supabase.auth.getUser(token);
+    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
 
-    // Store quiz with metadata
-    const { data: quiz, error } = await supabase.from('quizzes').insert({
-      user_id: user!.id,
-      note_id: noteId,
-      title: `Quiz: ${title} (${questions.length} questions)`,
-      questions,
-      metadata: {
-        generated_count: questions.length,
-        content_analysis: analysis,
-        generation_date: new Date().toISOString()
-      }
-    }).select().single();
+    if (authError || !user) {
+      throw new Error('Authentication failed');
+    }
 
-    if (error) throw error;
+    // Calculate difficulty distribution
+    const difficultyDist = questions.reduce((acc, q) => {
+      acc[q.difficulty] = (acc[q.difficulty] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
 
-    return new Response(JSON.stringify({ 
+    const { data: quiz, error: dbError } = await supabase
+      .from('quizzes')
+      .insert({
+        user_id: user.id,
+        note_id: noteId,
+        title: `Quiz: ${title}`,
+        questions,
+        metadata: {
+          generated_count: questions.length,
+          requested_count: questionCount,
+          generation_date: new Date().toISOString(),
+          content_length: content.length,
+          difficulty_distribution: difficultyDist,
+        },
+      })
+      .select()
+      .single();
+
+    if (dbError) throw dbError;
+
+    console.log(`Successfully generated quiz ${quiz.id} with ${questions.length} questions`);
+
+    return new Response(JSON.stringify({
+      success: true,
       quizId: quiz.id,
       questionCount: questions.length,
-      analysis: analysis
+      difficultyDistribution: difficultyDist,
     }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      status: 200,
     });
+
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown error';
-    console.error('Quiz generation error:', message);
-    return new Response(JSON.stringify({ error: message }), {
+    const message = error instanceof Error ? error.message : 'Unknown error occurred';
+    console.error('Quiz generation error:', message, error);
+    
+    return new Response(JSON.stringify({ 
+      success: false,
+      error: message,
+      timestamp: new Date().toISOString(),
+    }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });

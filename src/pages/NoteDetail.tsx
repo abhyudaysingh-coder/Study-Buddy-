@@ -215,7 +215,7 @@ const NoteDetail = () => {
           <Button
             onClick={handleGenerateQuiz}
             disabled={isGeneratingQuiz}
-            className="gap-2 hover-scale bg-gradient-to-r from-purple-500 to-pink-500 hover:shadow-lg hover:shadow-purple-500/50 text-white"
+            className="gap-2 hover-scale bg-gradient-to-r from-blue-500 to-cyan-500 hover:shadow-lg hover:shadow-blue-500/50 text-white"
           >
             {isGeneratingQuiz ? (
               <Loader2 className="w-4 h-4 animate-spin" />

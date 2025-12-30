@@ -1,6 +1,7 @@
 import { User } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
-import { Plus, Brain } from "lucide-react";
+import { Plus } from "lucide-react";
+import LogoMark from "@/components/ui/logo-mark";
 import { useNavigate } from "react-router-dom";
 
 interface WelcomeBannerProps {
@@ -40,7 +41,7 @@ export const WelcomeBanner = ({ user }: WelcomeBannerProps) => {
             onClick={() => navigate("/flashcards")}
             className="glass-intense border-frosted text-white hover:bg-white/30 h-10 sm:h-12 px-4 sm:px-6 transition-all duration-300 hover:scale-105"
           >
-            <Brain className="mr-1.5 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
+            <LogoMark className="mr-1.5 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
             <span className="text-sm sm:text-base">Review Flashcards</span>
           </Button>
         </div>

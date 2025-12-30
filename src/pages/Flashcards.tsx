@@ -182,8 +182,8 @@ const Flashcards = () => {
   const getProgressColor = (percentage: number) => {
     if (percentage >= 80) return "bg-gradient-to-r from-emerald-500 to-teal-500";
     if (percentage >= 60) return "bg-gradient-to-r from-green-500 to-emerald-500";
-    if (percentage >= 30) return "bg-gradient-to-r from-yellow-500 to-green-500";
-    return "bg-gradient-to-r from-orange-500 to-yellow-500";
+    if (percentage >= 30) return "bg-gradient-to-r from-teal-500 to-green-500";
+    return "bg-gradient-to-r from-emerald-400 to-teal-500";
   };
 
   const getFilterCount = (filterType: string) => {
@@ -210,13 +210,13 @@ const Flashcards = () => {
   return (
     <DashboardLayout>
       <div className="space-y-6 md:space-y-8 p-4 md:p-6 animate-fade-in-up">
-        {/* Header Section with Green/Teal Theme */}
+        {/* Header Section with Emerald/Teal Theme */}
         <div className="relative">
-          <div className="absolute -inset-4 bg-gradient-to-r from-emerald-500/20 via-green-500/20 to-teal-500/20 blur-3xl opacity-30 animate-pulse-glow" />
+          <div className="absolute -inset-4 bg-gradient-to-r from-emerald-500/20 via-teal-500/20 to-emerald-500/20 blur-3xl opacity-30 animate-pulse-glow" />
           <div className="relative space-y-2">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 md:gap-6">
               <div className="space-y-2">
-                <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold flex items-center gap-2 md:gap-3 lg:gap-4 bg-gradient-to-r from-emerald-500 via-green-500 to-teal-500 bg-clip-text text-transparent">
+                <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold flex items-center gap-2 md:gap-3 lg:gap-4 bg-gradient-to-r from-emerald-500 to-teal-500 bg-clip-text text-transparent">
                   <Layers className="w-8 h-8 md:w-10 md:h-10 lg:w-12 lg:h-12 text-emerald-500 animate-float" />
                   Flashcard Sets
                 </h1>
@@ -273,7 +273,7 @@ const Flashcards = () => {
           </div>
         </div>
 
-        {/* Search and Filter Section with Green/Teal Theme */}
+        {/* Search and Filter Section with Emerald/Teal Theme */}
         <div className="space-y-4">
           <div className="flex flex-col md:flex-row gap-4 md:gap-6">
             {/* Search Bar */}
@@ -297,7 +297,7 @@ const Flashcards = () => {
             </Button>
           </div>
 
-          {/* Filter Tags with Green/Teal Theme */}
+          {/* Filter Tags with Emerald/Teal Theme */}
           <div className="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-hide">
             {[
               { key: "all", label: "All Sets", icon: Layers },
@@ -327,7 +327,7 @@ const Flashcards = () => {
           </div>
         </div>
 
-        {/* Flashcard Sets Grid with Green/Teal Theme */}
+        {/* Flashcard Sets Grid with Emerald/Teal Theme */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in">
           {filteredSets?.map((set: any, index: number) => {
             const masteryPercentage = set.totalCards > 0 ? (set.masteredCards / set.totalCards) * 100 : 0;
@@ -347,7 +347,7 @@ const Flashcards = () => {
                 }}
                 onClick={() => navigate(`/notes/${set.id}`)}
               >
-                {/* Green/Teal Gradient Overlay */}
+                {/* Emerald/Teal Gradient Overlay */}
                 <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-teal-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 
                 {/* Glow Effect */}
@@ -424,7 +424,7 @@ const Flashcards = () => {
             );
           })}
 
-          {/* Empty State with Green/Teal Theme */}
+          {/* Empty State with Emerald/Teal Theme */}
           {(!filteredSets || filteredSets.length === 0) && (
             <div className="col-span-full flex flex-col items-center justify-center py-12 md:py-16 lg:py-24 text-center px-4">
               <div className="relative w-full">
@@ -462,7 +462,7 @@ const Flashcards = () => {
           )}
         </div>
 
-        {/* Quick Stats Bar with Green/Teal Theme */}
+        {/* Quick Stats Bar with Emerald/Teal Theme */}
         {flashcardSets && flashcardSets.length > 0 && (
           <GlassCard className="border-border/20 transition-all duration-300">
             <GlassCardContent className="pt-4 sm:pt-6">
@@ -489,9 +489,9 @@ const Flashcards = () => {
                     {flashcardSets.reduce((sum: number, set: any) => sum + set.masteredCards, 0)}
                   </p>
                 </div>
-                <div className="space-y-0.5 sm:space-y-1 p-2.5 sm:p-4 rounded-lg bg-yellow-500/5 border border-yellow-500/20 transition-all duration-300 hover:bg-yellow-500/10 hover:border-yellow-500/30">
+                <div className="space-y-0.5 sm:space-y-1 p-2.5 sm:p-4 rounded-lg bg-emerald-400/5 border border-emerald-400/20 transition-all duration-300 hover:bg-emerald-400/10 hover:border-emerald-400/30">
                   <p className="text-[10px] sm:text-xs text-muted-foreground">Due Today</p>
-                  <p className="text-xl sm:text-2xl font-bold text-yellow-600">
+                  <p className="text-xl sm:text-2xl font-bold text-emerald-500">
                     {flashcardSets.reduce((sum: number, set: any) => sum + set.needsReview, 0)}
                   </p>
                 </div>

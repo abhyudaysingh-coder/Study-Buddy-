@@ -10,7 +10,8 @@ import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Loader2, User as UserIcon, Lock, Activity, Trash2, Trophy, Flame, BookOpen, Brain, Zap } from "lucide-react";
+import { Loader2, User as UserIcon, Lock, Activity, Trash2, Trophy, Flame, BookOpen, Zap } from "lucide-react";
+import LogoMark from "@/components/ui/logo-mark";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -227,9 +228,9 @@ const Profile = () => {
       <div className="container mx-auto px-4 py-8 max-w-6xl animate-fade-in-up">
         {/* Header with gradient glow */}
         <div className="relative mb-8">
-          <div className="absolute inset-0 bg-gradient-to-r from-blue-500/20 via-cyan-600/20 to-blue-500/20 blur-3xl opacity-30 animate-pulse-glow" />
+          <div className="absolute inset-0 bg-gradient-to-r from-orange-500/20 via-amber-500/20 to-orange-500/20 blur-3xl opacity-30 animate-pulse-glow" />
           <div className="relative">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-2 bg-gradient-to-r from-blue-500 to-cyan-500 bg-clip-text text-transparent">
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-2 bg-gradient-to-r from-orange-500 to-amber-500 bg-clip-text text-transparent">
               Profile & Settings
             </h1>
             <p className="text-sm md:text-base lg:text-lg text-muted-foreground">
@@ -242,14 +243,14 @@ const Profile = () => {
           {/* Left Column - Profile Info & Security */}
           <div className="lg:col-span-2 space-y-6">
             {/* Profile Information */}
-            <GlassCard className="group p-6 relative overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 hover:shadow-glow hover:border-blue-500/50">
+            <GlassCard className="group p-6 relative overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 hover:shadow-glow hover:border-orange-500/50">
               {/* Background Glow Effect */}
-              <div className="absolute -inset-1 bg-gradient-to-r from-blue-500/20 to-cyan-500/20 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
+              <div className="absolute -inset-1 bg-gradient-to-r from-orange-500/20 to-amber-500/20 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
               
               {/* Gradient Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-cyan-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 via-transparent to-amber-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
               <div className="flex items-center gap-4 mb-6 relative z-10">
-                <div className="p-3 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-600 shadow-lg shadow-blue-500/30 group-hover:animate-pulse">
+                <div className="p-3 rounded-lg bg-gradient-to-br from-orange-500 to-amber-600 shadow-lg shadow-orange-500/30 group-hover:animate-pulse">
                   <UserIcon className="w-6 h-6 text-white" />
                 </div>
                 <div>
@@ -259,9 +260,9 @@ const Profile = () => {
               </div>
 
               <div className="flex items-center gap-6 mb-6 pb-6 border-b border-border/50">
-                <Avatar className="h-20 w-20 ring-4 ring-blue-500/20">
+                <Avatar className="h-20 w-20 ring-4 ring-orange-500/20">
                   <AvatarImage src="" />
-                  <AvatarFallback className="bg-gradient-to-br from-blue-500 to-cyan-600 text-white text-xl">
+                  <AvatarFallback className="bg-gradient-to-br from-orange-500 to-amber-600 text-white text-xl">
                     {getInitials()}
                   </AvatarFallback>
                 </Avatar>
@@ -288,7 +289,7 @@ const Profile = () => {
                 <Button
                   type="submit"
                   disabled={updateProfileMutation.isPending}
-                  className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:shadow-lg hover:shadow-blue-500/50 transition-all duration-300 hover:scale-105"
+                  className="bg-gradient-to-r from-orange-500 to-amber-500 hover:shadow-lg hover:shadow-orange-500/50 transition-all duration-300 hover:scale-105"
                 >
                   {updateProfileMutation.isPending ? (
                     <>
@@ -303,15 +304,15 @@ const Profile = () => {
             </GlassCard>
 
             {/* Security */}
-            <GlassCard className="group p-6 relative overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 hover:shadow-glow hover:border-purple-500/50">
+            <GlassCard className="group p-6 relative overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 hover:shadow-glow hover:border-orange-500/50">
               {/* Background Glow Effect */}
-              <div className="absolute -inset-1 bg-gradient-to-r from-purple-500/20 to-pink-500/20 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
+              <div className="absolute -inset-1 bg-gradient-to-r from-orange-500/20 to-amber-500/20 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
               
               {/* Gradient Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-transparent to-pink-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 via-transparent to-amber-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
               
               <div className="flex items-center gap-4 mb-6 relative z-10">
-                <div className="p-3 rounded-lg bg-gradient-to-br from-purple-500 to-pink-600 shadow-lg shadow-purple-500/30 group-hover:animate-pulse">
+                <div className="p-3 rounded-lg bg-gradient-to-br from-orange-500 to-amber-600 shadow-lg shadow-orange-500/30 group-hover:animate-pulse">
                   <Lock className="w-6 h-6 text-white" />
                 </div>
                 <div>
@@ -344,7 +345,7 @@ const Profile = () => {
                 <Button
                   type="submit"
                   disabled={updatePasswordMutation.isPending}
-                  className="bg-gradient-to-r from-purple-500 to-pink-600 hover:shadow-lg hover:shadow-purple-500/50 transition-all duration-300 hover:scale-105"
+                  className="bg-gradient-to-r from-orange-500 to-amber-600 hover:shadow-lg hover:shadow-orange-500/50 transition-all duration-300 hover:scale-105"
                 >
                   {updatePasswordMutation.isPending ? (
                     <>
@@ -408,15 +409,15 @@ const Profile = () => {
           {/* Right Column - Stats & Activity */}
           <div className="space-y-6">
             {/* Statistics Overview */}
-            <GlassCard className="group p-6 relative overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 hover:shadow-glow hover:border-cyan-500/50">
+            <GlassCard className="group p-6 relative overflow-hidden transition-all duration-500 hover:scale-[1.02] hover:-translate-y-1 hover:shadow-glow hover:border-orange-500/50">
               {/* Background Glow Effect */}
-              <div className="absolute -inset-1 bg-gradient-to-r from-cyan-500/20 to-blue-500/20 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
+              <div className="absolute -inset-1 bg-gradient-to-r from-orange-500/20 to-amber-500/20 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
               
               {/* Gradient Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 via-transparent to-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 via-transparent to-amber-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
               
               <div className="flex items-center gap-3 mb-6 relative z-10">
-                <div className="p-3 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 shadow-lg shadow-cyan-500/30 group-hover:animate-pulse">
+                <div className="p-3 rounded-lg bg-gradient-to-br from-orange-500 to-amber-600 shadow-lg shadow-orange-500/30 group-hover:animate-pulse">
                   <Activity className="w-6 h-6 text-white" />
                 </div>
                 <h2 className="text-xl font-semibold">Your Stats</h2>
@@ -461,7 +462,7 @@ const Profile = () => {
                   <div className="flex items-center justify-between p-3 rounded-lg bg-gradient-to-br from-purple-500/10 to-pink-500/10 border border-purple-500/20">
                     <div className="flex items-center gap-3">
                       <div className="p-2 rounded-lg bg-gradient-to-br from-purple-500 to-pink-600">
-                        <Brain className="w-4 h-4 text-white" />
+                        <LogoMark className="w-4 h-4 text-white" />
                       </div>
                       <span className="font-medium">Quizzes</span>
                     </div>

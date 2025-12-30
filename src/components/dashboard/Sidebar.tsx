@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
-import { Brain, BookOpen, FileText, Layers, LayoutDashboard, LogOut, User, Moon, Sun, Sparkles } from "lucide-react";
+import { BookOpen, FileText, Layers, LayoutDashboard, LogOut, User, Moon, Sun, Sparkles } from "lucide-react";
+import LogoMark from "@/components/ui/logo-mark";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
@@ -31,8 +32,8 @@ export const Sidebar = () => {
       to: "/dashboard", 
       icon: LayoutDashboard, 
       label: "Dashboard",
-      gradient: "from-blue-500 to-cyan-500",
-      hoverColor: "hover:bg-blue-500/10 hover:border-blue-500/30"
+      gradient: "from-indigo-500 to-violet-500",
+      hoverColor: "hover:bg-indigo-500/10 hover:border-indigo-500/30"
     },
     { 
       to: "/notes", 
@@ -52,15 +53,15 @@ export const Sidebar = () => {
       to: "/flashcards", 
       icon: Layers, 
       label: "Flashcards",
-      gradient: "from-orange-500 to-amber-500",
-      hoverColor: "hover:bg-orange-500/10 hover:border-orange-500/30"
+      gradient: "from-emerald-500 to-teal-500",
+      hoverColor: "hover:bg-emerald-500/10 hover:border-emerald-500/30"
     },
     { 
       to: "/profile", 
       icon: User, 
       label: "Profile",
-      gradient: "from-emerald-500 to-teal-500",
-      hoverColor: "hover:bg-emerald-500/10 hover:border-emerald-500/30"
+      gradient: "from-orange-500 to-amber-500",
+      hoverColor: "hover:bg-orange-500/10 hover:border-orange-500/30"
     },
   ];
 
@@ -80,7 +81,7 @@ export const Sidebar = () => {
           {/* Enhanced Logo with Animation */}
           <div className="relative">
             <div className="w-12 h-12 rounded-xl gradient-primary flex items-center justify-center shadow-glow relative overflow-hidden group">
-              <Brain className="w-7 h-7 text-white animate-pulse group-hover:animate-bounce transition-transform duration-300" />
+              <LogoMark className="w-7 h-7 text-white animate-pulse group-hover:animate-bounce transition-transform duration-300" />
               {/* Sparkle effect */}
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                 <Sparkles className="w-3 h-3 text-white/80 absolute top-1 right-1 animate-ping" />
@@ -95,7 +96,7 @@ export const Sidebar = () => {
               Study Buddy
             </h2>
             <p className="text-xs text-muted-foreground flex items-center gap-1">
-              <Brain className="w-3 h-3" />
+              <LogoMark className="w-3 h-3" />
               Learn smarter
             </p>
           </div>

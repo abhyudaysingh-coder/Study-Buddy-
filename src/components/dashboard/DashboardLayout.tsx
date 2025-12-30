@@ -7,7 +7,7 @@ interface DashboardLayoutProps {
 
 export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="min-h-screen app-page-bg flex">
       <Sidebar />
       <main className="flex-1 overflow-auto">
         {children}

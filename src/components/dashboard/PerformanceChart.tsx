@@ -97,9 +97,9 @@ export const PerformanceChart = () => {
       </GlassCardHeader>
       <GlassCardContent className="pt-2 sm:pt-4 relative z-10">
         {isLoading ? (
-          <div className="h-[200px] sm:h-[300px] bg-muted/30 animate-pulse rounded-lg" />
+          <div className="h-[300px] sm:h-[400px] lg:h-[450px] bg-muted/30 animate-pulse rounded-lg" />
         ) : (
-          <ResponsiveContainer width="100%" height={250} className="sm:!h-[300px]">
+          <ResponsiveContainer width="100%" height={300} className="sm:!h-[400px] lg:!h-[450px]">
             <AreaChart data={chartData}>
               <defs>
                 <linearGradient id="colorScore" x1="0" y1="0" x2="0" y2="1">
